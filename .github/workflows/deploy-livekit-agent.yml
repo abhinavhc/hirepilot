@@ -1,6 +1,7 @@
 name: Deploy voice agent to LiveKit Cloud
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
@@ -26,9 +27,10 @@ jobs:
         working-directory: backend
         continue-on-error: true
         env:
-          LIVEKIT_URL: wss://hire-pilot-nwadn71g.livekit.cloud
-          LIVEKIT_API_KEY: APIJMB5TqojhTtR
-          LIVEKIT_API_SECRET: qz0d0HSKJLcGj3kOAJjKVQlNeG2YfubiaXOQ8udq5WE
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+          LIVEKIT_LEGACY_AUTH: "1"
         run: lk agent create --config livekit.toml
 
       - name: Deploy agent
@@ -37,4 +39,5 @@ jobs:
           LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
           LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
           LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+          LIVEKIT_LEGACY_AUTH: "1"
         run: lk agent deploy --config livekit.toml
