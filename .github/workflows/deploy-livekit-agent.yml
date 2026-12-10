@@ -37,11 +37,16 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           DEEPGRAM_API_KEY: ${{ secrets.DEEPGRAM_API_KEY }}
         run: |
-          printf 'MONGODB_URI=%s\nCLERK_SECRET_KEY=%s\nCLERK_ISSUER_URL=%s\nGROQ_API_KEY=%s\nDEEPGRAM_API_KEY=%s\n' "$MONGODB_URI" "$CLERK_SECRET_KEY" "$CLERK_ISSUER_URL" "$GROQ_API_KEY" "$DEEPGRAM_API_KEY" > /tmp/agent-secrets.env
-          if grep -q 'id =' livekit.toml; then
-            lk agent deploy --config livekit.toml --secrets-file /tmp/agent-secrets.env
-          else
-            lk agent create --config livekit.toml --secrets-file /tmp/agent-secrets.env
-            echo "===== COPY THIS livekit.toml INTO THE REPO ====="
-            cat livekit.toml
-          fi
+         printf 'MONGODB_URI=%s\nCLERK_SECRET_KEY=%s\nCLERK_ISSUER_URL=%s\nGROQ_API_KEY=%s\nDEEPGRAM_API_KEY=%s\n' "$MONGODB_URI" "$CLERK_SECRET_KEY" "$CLERK_ISSUER_URL" "$GROQ_API_KEY" "$DEEPGRAM_API_KEY" > /tmp/agent-secrets.env
+         if ! grep -q 'subdomain' livekit.toml; then
+         SUB=$(echo "$LIVEKIT_URL" | sed -E 's#wss://([^.]+)\..*#\1#')
+         printf '\n[project]\nsubdomain = "%s"\n' "$SUB" >> livekit.toml
+         fi
+         cat livekit.toml
+         if grep -q '^id' livekit.toml; then
+         lk agent deploy --config livekit.toml --secrets-file /tmp/agent-secrets.env
+         else
+         lk agent create --config livekit.toml --secrets-file /tmp/agent-secrets.env
+         echo "===== COPY THIS livekit.toml INTO THE REPO ====="
+         cat livekit.toml
+         fi
