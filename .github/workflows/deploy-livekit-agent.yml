@@ -16,11 +16,6 @@ jobs:
       - name: Install LiveKit CLI
         run: curl -sSL https://get.livekit.io/cli | bash
 
-      # Configure these repository secrets in GitHub:
-      # Settings -> Secrets and variables -> Actions
-      # LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET,
-      # MONGODB_URI, MONGODB_DB_NAME, CLERK_SECRET_KEY, CLERK_ISSUER_URL,
-      # GROQ_API_KEY, DEEPGRAM_API_KEY
       - name: Configure LiveKit project
         env:
           LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
@@ -29,23 +24,24 @@ jobs:
           LIVEKIT_LEGACY_AUTH: "1"
         run: lk project add --url "$LIVEKIT_URL" --api-key "$LIVEKIT_API_KEY" --api-secret "$LIVEKIT_API_SECRET" --default hirepilot
 
-      # First run registers the agent in LiveKit Cloud; later runs it
-      # already exists, so a failure here is expected and ignored.
-      - name: Register agent (first run only)
-        working-directory: backend
-        continue-on-error: true
-        env:
-          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
-          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
-          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
-          LIVEKIT_LEGACY_AUTH: "1"
-        run: lk agent create --config livekit.toml
-
-      - name: Deploy agent
+      - name: Create or deploy agent
         working-directory: backend
         env:
           LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
           LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
           LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
           LIVEKIT_LEGACY_AUTH: "1"
-        run: lk agent deploy --config livekit.toml
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+          CLERK_ISSUER_URL: ${{ secrets.CLERK_ISSUER_URL }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          DEEPGRAM_API_KEY: ${{ secrets.DEEPGRAM_API_KEY }}
+        run: |
+          printf 'MONGODB_URI=%s\nCLERK_SECRET_KEY=%s\nCLERK_ISSUER_URL=%s\nGROQ_API_KEY=%s\nDEEPGRAM_API_KEY=%s\n' "$MONGODB_URI" "$CLERK_SECRET_KEY" "$CLERK_ISSUER_URL" "$GROQ_API_KEY" "$DEEPGRAM_API_KEY" > /tmp/agent-secrets.env
+          if grep -q 'id =' livekit.toml; then
+            lk agent deploy --config livekit.toml --secrets-file /tmp/agent-secrets.env
+          else
+            lk agent create --config livekit.toml --secrets-file /tmp/agent-secrets.env
+            echo "===== COPY THIS livekit.toml INTO THE REPO ====="
+            cat livekit.toml
+          fi
