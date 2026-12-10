@@ -46,7 +46,7 @@ jobs:
          if grep -q '^id' livekit.toml; then
          lk agent deploy --config livekit.toml --secrets-file /tmp/agent-secrets.env
          else
-         lk agent create --config livekit.toml --secrets-file /tmp/agent-secrets.env
+         lk agent create --config livekit.toml --region ap-south --secrets-file /tmp/agent-secrets.env
          echo "===== COPY THIS livekit.toml INTO THE REPO ====="
          cat livekit.toml
          fi
