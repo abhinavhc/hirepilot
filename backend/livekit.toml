@@ -1,0 +1,7 @@
+# LiveKit Cloud agent deployment config.
+# Deploy with: lk agent create --config livekit.toml  (then lk agent deploy)
+[agent]
+name = "hirepilot-interviewer"
+
+[build]
+dockerfile = "Dockerfile"

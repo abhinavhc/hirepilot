@@ -1,0 +1,40 @@
+name: Deploy voice agent to LiveKit Cloud
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+
+jobs:
+  deploy-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LiveKit CLI
+        run: curl -sSL https://get.livekit.io/cli | bash
+
+      # Configure these repository secrets in GitHub:
+      # Settings -> Secrets and variables -> Actions
+      # LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET,
+      # MONGODB_URI, MONGODB_DB_NAME, CLERK_SECRET_KEY, CLERK_ISSUER_URL,
+      # GROQ_API_KEY, DEEPGRAM_API_KEY
+      # First run registers the agent in LiveKit Cloud; later runs it
+      # already exists, so a failure here is expected and ignored.
+      - name: Register agent (first run only)
+        working-directory: backend
+        continue-on-error: true
+        env:
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+        run: lk agent create --config livekit.toml
+
+      - name: Deploy agent
+        working-directory: backend
+        env:
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+        run: lk agent deploy --config livekit.toml
