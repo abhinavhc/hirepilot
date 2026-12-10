@@ -1,4 +1,4 @@
-import { ClerkProvider, SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
+import { ClerkProvider, SignInButton, Show, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import "./globals.css";
 
@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 HirePilot
               </Link>
               <nav className="flex items-center gap-4 text-sm">
-                <SignedIn>
+                <Show when="signed-in">
                   <Link href="/dashboard" className="hover:underline">
                     Recruiter dashboard
                   </Link>
@@ -26,14 +26,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     My interviews
                   </Link>
                   <UserButton />
-                </SignedIn>
-                <SignedOut>
+                </Show>
+                <Show when="signed-out">
                   <SignInButton mode="modal">
                     <button className="rounded-md bg-slate-900 px-3 py-1.5 text-white">
                       Sign in
                     </button>
                   </SignInButton>
-                </SignedOut>
+                </Show>
               </nav>
             </div>
           </header>

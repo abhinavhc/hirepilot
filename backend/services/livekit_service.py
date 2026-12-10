@@ -39,3 +39,24 @@ def mint_candidate_token(attempt_id: str, candidate_email: str, time_limit_minut
         .to_jwt()
     )
     return {"token": token, "url": settings.livekit_url, "room_name": room_name}
+
+
+async def dispatch_agent(room_name: str) -> None:
+    """Explicitly dispatch the interviewer agent into the room.
+
+    The token's room config alone did not trigger a dispatch for the
+    cloud-deployed agent (sessions stayed at 0), so the backend also
+    creates the dispatch through the LiveKit server API. Raises on
+    failure so the caller can roll the attempt back to `invited`.
+    """
+    lkapi = api.LiveKitAPI(
+        settings.livekit_url, settings.livekit_api_key, settings.livekit_api_secret
+    )
+    try:
+        await lkapi.agent_dispatch.create_dispatch(
+            api.CreateAgentDispatchRequest(
+                agent_name="hirepilot-interviewer", room=room_name
+            )
+        )
+    finally:
+        await lkapi.aclose()

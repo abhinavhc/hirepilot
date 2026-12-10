@@ -14,7 +14,7 @@ import {
   useLocalParticipant,
   useVoiceAssistant,
 } from "@livekit/components-react";
-import { SignInButton, SignedIn, SignedOut } from "@clerk/nextjs";
+import { SignInButton, Show } from "@clerk/nextjs";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ApiError, fetchPublicInfo, useApi } from "@/lib/api";
@@ -138,21 +138,21 @@ export default function InterviewPage() {
       )}
       {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
       <div className="mt-6">
-        <SignedOut>
+        <Show when="signed-out">
           <SignInButton mode="modal">
             <button className="rounded-md bg-slate-900 px-6 py-2.5 font-medium text-white">
               Sign in to start
             </button>
           </SignInButton>
-        </SignedOut>
-        <SignedIn>
+        </Show>
+        <Show when="signed-in">
           <button
             onClick={onStart}
             className="rounded-md bg-slate-900 px-6 py-2.5 font-medium text-white"
           >
             Start interview
           </button>
-        </SignedIn>
+        </Show>
       </div>
     </section>
   );

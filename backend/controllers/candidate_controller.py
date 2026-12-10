@@ -95,6 +95,7 @@ async def start_attempt(user: dict, attempt_id: str) -> dict:
             candidate_email=attempt["candidate_email"],
             time_limit_minutes=attempt["time_limit_minutes"],
         )
+        await livekit_service.dispatch_agent(connection["room_name"])
     except Exception:
         # Token minting failed: give the attempt back so it isn't burned.
         await db.attempts.update_one(
