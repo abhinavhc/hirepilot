@@ -48,11 +48,13 @@ class _GroqTTSStream(lk_tts.ChunkedStream):
                 json={
                     "model": "canopylabs/orpheus-v1-english",
                     "input": self._input_text[:200],
-                    "voice": "diana",
+                    "voice": "troy",
                     "response_format": "wav",
                 },
             )
-            resp.raise_for_status()
+            if resp.status_code != 200:
+                logger.error("Groq TTS %s: %s", resp.status_code, resp.text[:500])
+                resp.raise_for_status()
         output_emitter.initialize(
             request_id=uuid.uuid4().hex,
             sample_rate=24000,
