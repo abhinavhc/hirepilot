@@ -5,7 +5,7 @@ It waits for rooms named `attempt-<attempt_id>`, joins when a candidate
 starts, and runs the spoken interview:
 
     Silero VAD (detects speech) -> Groq Whisper (speech to text)
-    -> Groq LLM (the interviewer) -> Deepgram Aura (text to speech)
+    -> Groq LLM (the interviewer) -> Groq Orpheus (text to speech)
 
 Every turn is appended to the attempt's transcript in MongoDB as it
 happens. When the interviewer says the closing line, the attempt is
@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from bson import ObjectId
 from livekit import agents
 from livekit.agents import Agent, AgentSession, JobContext, WorkerOptions, cli
-from livekit.plugins import deepgram, openai, silero
+from livekit.plugins import openai, silero
 
 from config.database import get_db
 from config.settings import settings
@@ -83,8 +83,8 @@ async def entrypoint(ctx: JobContext) -> None:
         questions=questions,
     )
 
-    # Voice pipeline: Groq serves both Whisper STT and the LLM through its
-    # OpenAI-compatible API; Deepgram Aura speaks the replies.
+    # Voice pipeline: Groq serves Whisper STT, the LLM and Orpheus TTS
+    # through its OpenAI-compatible API (one key for the whole pipeline).
     session = AgentSession(
         vad=silero.VAD.load(),
         stt=openai.STT(
@@ -97,7 +97,13 @@ async def entrypoint(ctx: JobContext) -> None:
             base_url="https://api.groq.com/openai/v1",
             api_key=settings.groq_api_key,
         ),
-        tts=deepgram.TTS(model="aura-2-thalia-en", api_key=settings.deepgram_api_key),
+        tts=openai.TTS(
+            model="canopylabs/orpheus-v1-english",
+            voice="diana",
+            base_url="https://api.groq.com/openai/v1",
+            api_key=settings.groq_api_key,
+            response_format="wav",
+        ),
     )
 
     finished = asyncio.Event()
