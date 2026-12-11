@@ -14,11 +14,14 @@ leaves early or the time limit passes, the attempt is abandoned.
 """
 import asyncio
 import logging
+import uuid
 from datetime import datetime, timezone
 
 from bson import ObjectId
 from livekit import agents
+import httpx
 from livekit.agents import Agent, AgentSession, JobContext, WorkerOptions, cli
+from livekit.agents import tts as lk_tts
 from livekit.plugins import openai, silero
 
 from config.database import get_db
@@ -29,6 +32,63 @@ from utils.interviewer_prompt import build_interviewer_prompt
 
 logger = logging.getLogger("hirepilot-agent")
 CLOSING_LINE = "That completes our interview"
+
+class _GroqTTSStream(lk_tts.ChunkedStream):
+    """One Groq Orpheus speech request, returned as WAV audio."""
+
+    def __init__(self, *, tts, input_text, conn_options, api_key):
+        super().__init__(tts=tts, input_text=input_text, conn_options=conn_options)
+        self._api_key = api_key
+
+    async def _run(self, output_emitter) -> None:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            resp = await client.post(
+                "https://api.groq.com/openai/v1/audio/speech",
+                headers={"Authorization": f"Bearer {self._api_key}"},
+                json={
+                    "model": "canopylabs/orpheus-v1-english",
+                    "input": self._input_text[:200],
+                    "voice": "diana",
+                    "response_format": "wav",
+                },
+            )
+            resp.raise_for_status()
+        output_emitter.initialize(
+            request_id=uuid.uuid4().hex,
+            sample_rate=24000,
+            num_channels=1,
+            mime_type="audio/wav",
+        )
+        output_emitter.push(resp.content)
+        output_emitter.flush()
+
+
+class GroqTTS(lk_tts.TTS):
+    """Groq Orpheus TTS.
+
+    The LiveKit OpenAI plugin cannot be used here: it adds a
+    `stream_format` field to every speech request and Groq rejects
+    unknown fields with HTTP 400, so we call Groq directly.
+    """
+
+    def __init__(self, *, api_key: str):
+        super().__init__(
+            capabilities=lk_tts.TTSCapabilities(streaming=False),
+            sample_rate=24000,
+            num_channels=1,
+        )
+        self._api_key = api_key
+
+    def synthesize(self, text, *, conn_options=None):
+        from livekit.agents.types import DEFAULT_API_CONNECT_OPTIONS
+
+        return _GroqTTSStream(
+            tts=self,
+            input_text=text,
+            conn_options=conn_options or DEFAULT_API_CONNECT_OPTIONS,
+            api_key=self._api_key,
+        )
+
 
 
 async def append_turn(attempt_id: ObjectId, speaker: str, text: str) -> None:
@@ -97,13 +157,7 @@ async def entrypoint(ctx: JobContext) -> None:
             base_url="https://api.groq.com/openai/v1",
             api_key=settings.groq_api_key,
         ),
-        tts=openai.TTS(
-            model="canopylabs/orpheus-v1-english",
-            voice="diana",
-            base_url="https://api.groq.com/openai/v1",
-            api_key=settings.groq_api_key,
-            response_format="wav",
-        ),
+        tts=GroqTTS(api_key=settings.groq_api_key),
     )
 
     finished = asyncio.Event()
