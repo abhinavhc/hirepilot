@@ -13,6 +13,5 @@ for key, value in {
     "LIVEKIT_API_KEY": "dummy",
     "LIVEKIT_API_SECRET": "dummy",
     "GROQ_API_KEY": "gsk_dummy",
-    "DEEPGRAM_API_KEY": "dummy",
 }.items():
     os.environ.setdefault(key, value)

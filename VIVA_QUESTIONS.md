@@ -21,7 +21,7 @@ each invite creates an *attempt* with a snapshot of the questions. The
 candidate opens the link, sees public landing info, signs in, and presses
 Start. The backend's atomic start gate claims the attempt and mints a
 LiveKit token for room `attempt-<id>`. The agent worker joins that room
-and runs the voice loop (VAD → Whisper STT → LLM → Deepgram TTS),
+and runs the voice loop (VAD → Whisper STT → LLM → Groq Orpheus TTS),
 appending every turn to the transcript in MongoDB. On the closing line
 the attempt is marked completed and scored automatically. The recruiter
 reviews the scorecard and transcript.
@@ -95,8 +95,8 @@ is the final backstop.
 
 **14. How is the voice pipeline put together?**
 Silero VAD detects speech boundaries → Groq Whisper transcribes →
-Groq LLM (with the interviewer prompt) chooses the next line → Deepgram
-Aura speaks it. The agent appends both sides' turns to MongoDB live, so
+Groq LLM (with the interviewer prompt) chooses the next line → Groq Orpheus
+speaks it. The agent appends both sides' turns to MongoDB live, so
 the transcript survives even if the call drops.
 
 **15. How do you know the interview is finished?**

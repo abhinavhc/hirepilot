@@ -10,7 +10,6 @@ livekit-api>=0.8
 # Voice agent worker
 livekit-agents>=1.2.0
 livekit-plugins-openai>=1.2.0
-livekit-plugins-deepgram>=1.2.0
 livekit-plugins-silero>=1.2.0
 # Tests
 pytest>=8.3

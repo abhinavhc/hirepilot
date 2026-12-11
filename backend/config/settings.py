@@ -48,7 +48,7 @@ class Settings:
 
     # AI providers
     groq_api_key: str = field(default_factory=lambda: _required("GROQ_API_KEY"))
-    deepgram_api_key: str = field(default_factory=lambda: _required("DEEPGRAM_API_KEY"))
+    deepgram_api_key: str = field(default_factory=lambda: os.getenv("DEEPGRAM_API_KEY", ""))  # unused; TTS is Groq Orpheus
     interviewer_llm_model: str = field(
         default_factory=lambda: os.getenv("INTERVIEWER_LLM_MODEL", "openai/gpt-oss-120b")
     )

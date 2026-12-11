@@ -69,7 +69,7 @@ interviewer prompt. Then, per turn:
 - **Groq Whisper** transcribes the speech to text.
 - **Groq LLM** decides the interviewer's next line (next question, a
   short follow-up, or the closing line), following the prompt rules.
-- **Deepgram Aura** speaks that line back.
+- **Groq Orpheus** speaks that line back.
 
 Both sides' turns are appended to the attempt's `transcript` array in
 MongoDB as they happen, so even a crashed call leaves a record.

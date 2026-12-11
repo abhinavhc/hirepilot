@@ -1,5 +1,7 @@
 # HirePilot
 
+
+**Live demo:** https://hirepilot-peach.vercel.app (frontend on Vercel, API on Render free tier — first load may take ~50s while it wakes, voice agent on LiveKit Cloud)
 **AI voice interviews, from invite to scorecard.**
 
 Recruiters define the questions and rubrics. Candidates have a natural
@@ -46,7 +48,7 @@ the same order, at any time that suits them.
 
 ### Platform
 - **Low-latency voice pipeline**: Silero VAD, Groq Whisper (STT), Groq LLM
-  (interviewer), Deepgram Aura (TTS)
+  (interviewer), Groq Orpheus (TTS)
 - **Atomic start gate** so an interview can't be started twice from two tabs
 - **Prompt-injection hardening** in both the interviewer prompt and the
   scoring prompt
@@ -70,7 +72,7 @@ Three deployable pieces:
         │
 ┌───────┴────────┐
 │ Voice agent    │  backend/agent.py — standalone LiveKit Agents worker
-│ (worker)       │  VAD → Whisper STT → Groq LLM → Deepgram TTS
+│ (worker)       │  VAD → Whisper STT → Groq LLM → Groq Orpheus TTS
 └────────────────┘
 ```
 
@@ -122,7 +124,7 @@ See `docs/HOW_IT_WORKS.md` for a deeper walkthrough.
 | API | FastAPI, Uvicorn, Pydantic v2 |
 | Database | MongoDB (Atlas or local) via PyMongo's async client |
 | Realtime media | LiveKit Cloud (WebRTC), `livekit-client`, `@livekit/components-react` |
-| Voice agent | LiveKit Agents with Silero VAD, Groq Whisper Large v3 Turbo (STT), Groq LLM (interviewer), Deepgram Aura (TTS) |
+| Voice agent | LiveKit Agents with Silero VAD, Groq Whisper Large v3 Turbo (STT), Groq LLM (interviewer), Groq Orpheus (TTS) |
 | Scoring | Groq LLM with JSON-mode output validated by Pydantic |
 | Tooling | pytest, Docker, GitHub Actions |
 
@@ -165,7 +167,7 @@ HirePilot/
 ### Prerequisites
 - Python 3.11+ and Node.js 20+
 - Free accounts: MongoDB Atlas (or local MongoDB), Clerk, LiveKit Cloud,
-  Groq, Deepgram — see `EXECUTION_GUIDE.md` for exactly where each key
+  Groq — see `EXECUTION_GUIDE.md` for exactly where each key
   comes from.
 
 ### 1. Backend API
@@ -218,7 +220,6 @@ Open `http://localhost:3000`.
 | `LIVEKIT_API_KEY` | ✅ | LiveKit API key |
 | `LIVEKIT_API_SECRET` | ✅ | LiveKit API secret |
 | `GROQ_API_KEY` | ✅ | Groq API key (STT, interviewer LLM, scoring) |
-| `DEEPGRAM_API_KEY` | ✅ | Deepgram API key (TTS) |
 | `INTERVIEWER_LLM_MODEL` | | Model for the live interviewer |
 | `SCORING_LLM_MODEL` | | Model for transcript scoring |
 

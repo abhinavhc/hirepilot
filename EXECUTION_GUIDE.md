@@ -57,10 +57,12 @@ Keep a notepad open and paste each key as you get it.
    **Create API Key**. Copy it (`gsk_...`).
    → Key: **GROQ_API_KEY**.
 
-### 5. Deepgram (text-to-speech voice)
-1. Go to https://console.deepgram.com → sign up → **API Keys** →
-   **Create a New API Key**. Copy it.
-   → Key: **DEEPGRAM_API_KEY**.
+### 5. Groq Orpheus terms (text-to-speech voice)
+The interviewer's voice is Groq's Orpheus model, using the same
+GROQ_API_KEY. One extra step: open
+https://console.groq.com/playground?model=canopylabs%2Forpheus-v1-english
+and accept the model terms (click the underlined "accepted" in the
+banner). Without this, TTS fails with `model_terms_required`.
 
 ## Part C — Fill in the two .env files
 
@@ -75,7 +77,6 @@ LIVEKIT_URL=wss://your-project.livekit.cloud
 LIVEKIT_API_KEY=<from B3>
 LIVEKIT_API_SECRET=<from B3>
 GROQ_API_KEY=<gsk_... from B4>
-DEEPGRAM_API_KEY=<from B5>
 INTERVIEWER_LLM_MODEL=openai/gpt-oss-120b
 SCORING_LLM_MODEL=openai/gpt-oss-120b
 ```
@@ -153,7 +154,7 @@ Open http://localhost:3000
 | `401` on every API call | Clerk keys mismatch | Same Clerk app's keys in both `.env` files; issuer URL exact |
 | Start interview → "not assigned to your email" | Signed in with a different email than invited | Sign in with the exact invited email |
 | Candidate joins but silence | Agent not running | Check Terminal 2 is running `python agent.py dev` without errors |
-| Agent errors about Groq/Deepgram | Wrong/expired API key | Re-copy keys from B4/B5 into `backend\.env`, restart Terminal 2 |
+| Agent errors about Groq | Wrong/expired API key | Re-copy keys from B4/B5 into `backend\.env`, restart Terminal 2 |
 | Frontend blank / Clerk error | `.env.local` missing | Create it (Part C), restart Terminal 3 |
 | Port already in use | Old server still running | Close the old terminal or change the port |
 
